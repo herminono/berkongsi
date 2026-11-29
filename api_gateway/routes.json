@@ -1,0 +1,576 @@
+[
+  {
+    "service": "auth",
+    "rule": "/auth/universities",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "service": "auth",
+    "rule": "/auth/otp/request",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "service": "auth",
+    "rule": "/auth/register",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "service": "auth",
+    "rule": "/auth/login",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "service": "auth",
+    "rule": "/auth/refresh",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "service": "auth",
+    "rule": "/auth/logout",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "service": "auth",
+    "rule": "/auth/me",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "service": "auth",
+    "rule": "/auth/roles",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "service": "auth",
+    "rule": "/auth/change-password",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "service": "auth",
+    "rule": "/auth/forgot-password",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "service": "auth",
+    "rule": "/auth/reset-password",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "service": "marketplace",
+    "rule": "/marketplace/categories",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "service": "marketplace",
+    "rule": "/marketplace/products",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "service": "marketplace",
+    "rule": "/marketplace/products/<uuid:product_id>",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "service": "marketplace",
+    "rule": "/marketplace/products/mine",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "service": "marketplace",
+    "rule": "/marketplace/products",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "service": "marketplace",
+    "rule": "/marketplace/products/<uuid:product_id>",
+    "methods": [
+      "PATCH"
+    ]
+  },
+  {
+    "service": "marketplace",
+    "rule": "/marketplace/products/<uuid:product_id>",
+    "methods": [
+      "DELETE"
+    ]
+  },
+  {
+    "service": "marketplace",
+    "rule": "/marketplace/cart",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "service": "marketplace",
+    "rule": "/marketplace/cart/items",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "service": "marketplace",
+    "rule": "/marketplace/cart/items/<uuid:item_id>",
+    "methods": [
+      "PATCH"
+    ]
+  },
+  {
+    "service": "marketplace",
+    "rule": "/marketplace/cart/items/<uuid:item_id>",
+    "methods": [
+      "DELETE"
+    ]
+  },
+  {
+    "service": "marketplace",
+    "rule": "/marketplace/wishlist",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "service": "marketplace",
+    "rule": "/marketplace/wishlist",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "service": "marketplace",
+    "rule": "/marketplace/wishlist/<uuid:product_id>",
+    "methods": [
+      "DELETE"
+    ]
+  },
+  {
+    "service": "marketplace",
+    "rule": "/marketplace/payment-methods",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "service": "marketplace",
+    "rule": "/marketplace/payment-methods/qris",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "service": "marketplace",
+    "rule": "/marketplace/payment-methods/mine",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "service": "marketplace",
+    "rule": "/marketplace/payment-methods/merchant/<uuid:merchant_id>",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "service": "marketplace",
+    "rule": "/marketplace/payment-methods/<uuid:method_id>",
+    "methods": [
+      "DELETE"
+    ]
+  },
+  {
+    "service": "marketplace",
+    "rule": "/marketplace/orders",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "service": "marketplace",
+    "rule": "/marketplace/orders",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "service": "marketplace",
+    "rule": "/marketplace/orders/dashboard",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "service": "marketplace",
+    "rule": "/marketplace/orders/<uuid:order_id>",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "service": "marketplace",
+    "rule": "/marketplace/orders/<uuid:order_id>/approve",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "service": "marketplace",
+    "rule": "/marketplace/orders/<uuid:order_id>/reject",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "service": "marketplace",
+    "rule": "/marketplace/orders/<uuid:order_id>/cancel",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "service": "marketplace",
+    "rule": "/marketplace/orders/<uuid:order_id>/payment-details",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "service": "marketplace",
+    "rule": "/marketplace/orders/<uuid:order_id>/confirm-cod",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "service": "marketplace",
+    "rule": "/marketplace/orders/<uuid:order_id>/evidence/payment",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "service": "marketplace",
+    "rule": "/marketplace/orders/<uuid:order_id>/evidence/handover",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "service": "marketplace",
+    "rule": "/marketplace/orders/<uuid:order_id>/items/<uuid:item_id>/evidence/return",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "service": "marketplace",
+    "rule": "/marketplace/orders/<uuid:order_id>/evidence/<uuid:evidence_id>/verify",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "service": "marketplace",
+    "rule": "/marketplace/orders/<uuid:order_id>/evidence",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "service": "marketplace",
+    "rule": "/marketplace/orders/<uuid:order_id>/evidence/<uuid:evidence_id>/url",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "service": "marketplace",
+    "rule": "/marketplace/orders/<uuid:order_id>/hide",
+    "methods": [
+      "PATCH"
+    ]
+  },
+  {
+    "service": "marketplace",
+    "rule": "/marketplace/orders/<uuid:order_id>/events",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "service": "marketplace",
+    "rule": "/marketplace/orders/<uuid:order_id>/dispute",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "service": "marketplace",
+    "rule": "/marketplace/orders/disputes",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "service": "marketplace",
+    "rule": "/marketplace/orders/<uuid:order_id>/resolve",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "service": "marketplace",
+    "rule": "/marketplace/moderator/identities/<uuid:identity_id>/orders",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "service": "reputation",
+    "rule": "/reputation/orders/<uuid:order_id>/reviews",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "service": "reputation",
+    "rule": "/reputation/orders/<uuid:order_id>/reviews",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "service": "reputation",
+    "rule": "/reputation/merchants/<uuid:merchant_id>/reviews",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "service": "reputation",
+    "rule": "/reputation/me/reviews",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "service": "reputation",
+    "rule": "/reputation/me/summary",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "service": "reputation",
+    "rule": "/reputation/orders/<uuid:order_id>/counterparty-rating",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "service": "reputation",
+    "rule": "/reputation/moderator/accounts/<uuid:account_id>/reviews",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "service": "reputation",
+    "rule": "/reputation/moderator/reviews/<uuid:review_id>/moderate",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "service": "moderation",
+    "rule": "/moderation/reports",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "service": "moderation",
+    "rule": "/moderation/reports/mine",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "service": "moderation",
+    "rule": "/moderation/reports/<uuid:report_id>",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "service": "moderation",
+    "rule": "/moderation/reports/<uuid:report_id>/evidence",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "service": "moderation",
+    "rule": "/moderation/reports/<uuid:report_id>/evidence/<uuid:evidence_id>/url",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "service": "moderation",
+    "rule": "/moderation/moderator/reports",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "service": "moderation",
+    "rule": "/moderation/moderator/dashboard",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "service": "moderation",
+    "rule": "/moderation/moderator/accounts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "service": "moderation",
+    "rule": "/moderation/moderator/reports/<uuid:report_id>/begin",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "service": "moderation",
+    "rule": "/moderation/moderator/reports/<uuid:report_id>/notes",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "service": "moderation",
+    "rule": "/moderation/moderator/reports/<uuid:report_id>/dismiss",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "service": "moderation",
+    "rule": "/moderation/moderator/reports/<uuid:report_id>/timeline",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "service": "moderation",
+    "rule": "/moderation/moderator/reports/<uuid:report_id>/sanction",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "service": "moderation",
+    "rule": "/moderation/moderator/reports/<uuid:report_id>/restore-account",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "service": "moderation",
+    "rule": "/moderation/moderator/commands/<uuid:command_id>",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "service": "moderation",
+    "rule": "/moderation/moderator/reports/<uuid:report_id>/commands",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "service": "moderation",
+    "rule": "/moderation/moderator/commands/<uuid:command_id>/retry",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "service": "moderation",
+    "rule": "/moderation/moderator/audit-logs",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "service": "notifications",
+    "rule": "/notifications",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "service": "notifications",
+    "rule": "/notifications/unread-count",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "service": "notifications",
+    "rule": "/notifications/<uuid:id>/read",
+    "methods": [
+      "PATCH"
+    ]
+  },
+  {
+    "service": "notifications",
+    "rule": "/notifications/read-all",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "service": "notifications",
+    "rule": "/notifications/<uuid:id>/hide",
+    "methods": [
+      "PATCH"
+    ]
+  }
+]
