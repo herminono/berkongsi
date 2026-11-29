@@ -1,0 +1,295 @@
+/* Visual refinement — keeps the original avocado / cream palette intact. */
+:root {
+  color-scheme: light;
+  --surface: #fffbe0;
+  --surface-raised: #fffdf0;
+  --green: #568203;
+  --green-deep: #3f5f02;
+  --ink: #1a210d;
+  --muted: #566044;
+  --ease: cubic-bezier(.2,.75,.25,1);
+}
+
+* {
+  font-family: 'Nunito', sans-serif !important;
+  font-style: normal !important;
+  box-sizing: border-box;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background-color: #FFF8B9;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+button, a, [role="button"] {
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+  transition:
+    color .18s var(--ease),
+    background-color .18s var(--ease),
+    border-color .18s var(--ease),
+    box-shadow .2s var(--ease),
+    transform .2s var(--ease),
+    opacity .18s var(--ease);
+}
+
+button:focus-visible, a:focus-visible, input:focus-visible,
+select:focus-visible, textarea:focus-visible {
+  outline: 3px solid rgba(86,130,3,.28);
+  outline-offset: 3px;
+}
+
+button:active { transform: translateY(1px) scale(.985); }
+button:disabled { cursor: not-allowed; opacity: .48; }
+
+/* Clear hierarchy: generous outer corners, tighter inner controls. */
+.outer-card { border-radius: 24px !important; }
+.inner-card { border-radius: 13px !important; }
+.inner-input { border-radius: 11px !important; }
+
+input, select, textarea {
+  border-radius: 11px !important;
+  color: var(--ink);
+  transition: border-color .18s var(--ease), box-shadow .18s var(--ease), background-color .18s var(--ease);
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--green) !important;
+  box-shadow: 0 0 0 3px rgba(86,130,3,.10);
+}
+
+/* Keep the header solid and recognizable; make utility icons feel responsive. */
+.header-bar {
+  background-color: var(--green);
+  color: #fff;
+  box-shadow: 0 3px 16px rgba(39,58,5,.10);
+}
+.header-bar button {
+  border-radius: 12px !important;
+}
+.header-bar button:hover {
+  color: #fff;
+  background-color: rgba(255,255,255,.17);
+}
+.header-bar button:active { background-color: rgba(255,255,255,.25); }
+
+.theme-green .header-bar,
+.theme-light .header-bar,
+.theme-dark .header-bar {
+  background-color: #568203;
+  color: #ffffff;
+}
+
+.theme-green .primary-btn {
+  background-color: #568203;
+  color: #ffffff;
+}
+.theme-green .primary-btn:hover {
+  background-color: #466a02;
+  box-shadow: 0 7px 18px rgba(63,95,2,.17);
+  transform: translateY(-1px);
+}
+.theme-light .primary-btn {
+  background-color: #6b9619;
+  color: #ffffff;
+}
+.theme-light .primary-btn:hover {
+  background-color: #568203;
+  box-shadow: 0 7px 18px rgba(63,95,2,.16);
+  transform: translateY(-1px);
+}
+.theme-dark .primary-btn {
+  background-color: #3d5816;
+  color: #ffffff;
+}
+.theme-dark .primary-btn:hover {
+  background-color: #4b6c1b;
+  transform: translateY(-1px);
+}
+.theme-green .accent-text,
+.theme-light .accent-text { color: #568203; }
+.theme-dark .accent-text { color: #3d5816; }
+.theme-green .accent-border { border-color: #568203; }
+.theme-light .accent-border { border-color: #7ea338; }
+.theme-dark .accent-border { border-color: #3d5816; }
+
+/* Buttons should be reserved for clear actions; text/icon actions stay lightweight. */
+.primary-btn {
+  border-radius: 16px !important;
+  font-weight: 700;
+  letter-spacing: .01em;
+}
+button.bg-cream.border-2,
+button.border-2 {
+  border-radius: 16px !important;
+}
+button:not(.primary-btn):not(.bg-red-700):not(.bg-red-600):not(.bg-green-700):not(.bg-green-600):hover {
+  color: var(--green-deep);
+}
+button.text-ink:hover,
+button.hover\\:opacity-75:hover {
+  color: var(--green) !important;
+  opacity: 1;
+}
+button svg { transition: transform .2s var(--ease), color .18s var(--ease); }
+button:hover svg { color: inherit; }
+button:has(svg):not(.primary-btn):hover svg { transform: scale(1.06); }
+
+/* Softer surfaces and less visual noise without changing the layout or palette. */
+.outer-card {
+  box-shadow: 0 8px 24px rgba(53,64,17,.055);
+}
+.bg-creamSoft { background-color: #fffbe0; }
+.border-ink\\/15 { border-color: rgba(26,33,13,.12); }
+.border-ink\\/20 { border-color: rgba(26,33,13,.16); }
+.shadow { box-shadow: 0 12px 32px rgba(30,39,8,.16); }
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* Product/list rows react gently to hover without turning every element into a box. */
+.cursor-pointer {
+  transition: background-color .18s var(--ease), border-color .18s var(--ease), transform .18s var(--ease);
+}
+.cursor-pointer:hover { border-color: rgba(86,130,3,.32); }
+.cursor-pointer:active { transform: scale(.995); }
+
+@media (min-width: 769px) {
+  #root > div > main, #root > div > .app-content {
+    max-width: 1440px;
+    margin-inline: auto;
+  }
+}
+
+@media (max-width: 768px) {
+  .outer-card { border-radius: 21px !important; }
+  .inner-card { border-radius: 12px !important; }
+  .inner-input { border-radius: 10px !important; }
+  button { touch-action: manipulation; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* Bekongsi identity and welcome motion — restrained, warm, and in the existing palette. */
+.bekongsi-wordmark {
+  font-family: 'Fredoka', 'Nunito', sans-serif !important;
+  font-style: normal !important;
+  font-weight: 400 !important;
+  letter-spacing: -.045em;
+  line-height: 1;
+}
+.welcome-story { min-height: 390px; }
+.welcome-headline { letter-spacing: -.055em; }
+.welcome-headline span { color: var(--green); font-family: 'Fredoka', 'Nunito', sans-serif; font-weight: 400; }
+.welcome-orbit {
+  width: 150px; height: 112px; position: relative; display: grid; place-items: center;
+  border-radius: 48% 52% 55% 45%; background: rgba(86,130,3,.075);
+  animation: welcomeFloat 5.5s ease-in-out infinite;
+}
+.welcome-orbit::before, .welcome-orbit::after {
+  content: ''; position: absolute; inset: 9px 18px; border: 1px solid rgba(86,130,3,.22); border-radius: 50%; transform: rotate(-24deg);
+}
+.welcome-orbit::after { inset: 1px 31px; transform: rotate(35deg); }
+.orbit-core {
+  width: 54px; height: 54px; display: grid; place-items: center; border-radius: 19px;
+  background: var(--green); color: #fff; font: 28px 'Fredoka', 'Nunito', sans-serif;
+  box-shadow: 0 10px 24px rgba(63,95,2,.18); z-index: 1;
+}
+.orbit-item { position: absolute; z-index: 2; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 10px; background: #fffbe0; color: var(--green-deep); box-shadow: 0 4px 12px rgba(53,64,17,.10); font-weight: 700; }
+.orbit-book { left: 4px; top: 12px; animation: orbitBob 3.6s ease-in-out infinite; }
+.orbit-bag { right: 0; top: 38px; animation: orbitBob 4.1s ease-in-out infinite reverse; }
+.orbit-lamp { left: 27px; bottom: -2px; animation: orbitBob 3.8s ease-in-out infinite .4s; }
+@keyframes welcomeFloat { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-7px) rotate(2deg); } }
+@keyframes orbitBob { 0%,100% { translate: 0 0; } 50% { translate: 0 -5px; } }
+.footer-link { color: var(--inkMuted); }
+.footer-link:hover { color: var(--green-deep); text-decoration: underline; text-underline-offset: 3px; }
+.site-footer { position: relative; z-index: 1; }
+.profile-photo-wrap { box-shadow: 0 0 0 3px rgba(86,130,3,.12); }
+@media (max-width: 768px) {
+  .welcome-story { min-height: 330px; }
+  .welcome-orbit { transform: scale(.88); transform-origin: left center; margin-bottom: 1rem; }
+  .site-footer { padding-bottom: 6.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .welcome-orbit, .orbit-item { animation: none !important; }
+}
+
+
+/* Cheerful, reuse-minded Bekongsi identity — same avocado/cream family. */
+:root { --green: #568203; --green-deep: #3f5f02; --font-round: 'Nunito', sans-serif; }
+body, button, input, select, textarea { font-family: 'Nunito', sans-serif !important; }
+.bekongsi-wordmark { font-family: 'Fredoka', 'Nunito', sans-serif !important; font-weight: 600 !important; letter-spacing: -.035em; }
+.brand-hand { width: 29px; height: 27px; color: #568203; flex: 0 0 auto; }
+.welcome-story { min-height: 430px; }
+.welcome-copy { position: relative; z-index: 2; }
+.welcome-illustration { position: relative; width: min(42%, 390px); min-width: 245px; height: 300px; flex: 0 0 auto; display: grid; place-items: center; }
+.illustration-sun { position:absolute; width: 205px; height:205px; border-radius:50%; background:#f2e9a1; top:15px; right:30px; }
+.illustration-blob { position:absolute; width:260px; height:220px; border-radius: 48% 52% 41% 59%; background:#e6edc9; transform:rotate(-12deg); bottom:5px; right:0; }
+.illustration-hand { position:absolute; width:230px; right:42px; bottom:23px; transform:rotate(-4deg); filter:drop-shadow(0 12px 9px rgba(45,65,8,.12)); }
+.illustration-card { position:absolute; z-index:2; display:flex; flex-direction:column; align-items:center; justify-content:center; width:88px; height:100px; border-radius:18px; background:#fffdf0; color:#3f5f02; box-shadow:0 12px 26px rgba(53,64,17,.12); font-size:10px; letter-spacing:.12em; }
+.illustration-card span { font-size:31px; line-height:1.1; margin-bottom:8px; }
+.illustration-book { top:27px; left:2px; transform:rotate(-9deg); }
+.illustration-box { right:2px; top:70px; transform:rotate(8deg); }
+.home-promo { position:relative; overflow:hidden; }
+.promo-art { width:116px; height:100px; flex:0 0 auto; position:relative; border-radius:48% 52% 46% 54%; background:#e8efcf; display:grid; place-items:center; color:#568203; }
+.promo-art span { font-family:'Fredoka',sans-serif; font-size:52px; line-height:1; }
+.promo-art i { position:absolute; right:10px; top:5px; font-style:normal; font-size:22px; color:#a6b86d; }
+.merchant-art { background:#f0eab6; color:#647f20; }
+.mod-art { background:#e5ebc9; }
+.notification-popover { box-shadow:0 18px 50px rgba(28,39,8,.22); }
+.notification-popover > div { max-width:none !important; }
+.site-footer { margin-top: 1.25rem !important; padding-top: .9rem !important; padding-bottom: .9rem !important; }
+.site-footer .max-w-6xl { gap: .65rem !important; }
+.site-footer p { margin-top: .45rem !important; }
+
+/* Theme modes tint all main surfaces, not just the selected button. */
+.theme-light { background-color:#fffdf0 !important; color:#263414 !important; }
+.theme-light .bg-cream { background-color:#fffdf0 !important; }
+.theme-light .bg-creamSoft { background-color:#fffef7 !important; }
+.theme-light .outer-card { box-shadow:0 7px 22px rgba(53,64,17,.045); }
+.theme-light .header-bar { background:#638d19 !important; }
+.theme-dark { background-color:#e8eddb !important; color:#233016 !important; }
+.theme-dark .bg-cream { background-color:#e8eddb !important; }
+.theme-dark .bg-creamSoft { background-color:#f1f4e8 !important; }
+.theme-dark .text-ink { color:#263515 !important; }
+.theme-dark .text-inkMuted { color:#59664a !important; }
+.theme-dark .border-ink\/15, .theme-dark .border-ink\/20 { border-color:rgba(48,67,24,.18) !important; }
+.theme-dark .header-bar { background:#46691a !important; }
+.theme-dark .primary-btn { background:#426319 !important; color:#fff !important; }
+.theme-dark .site-footer { background:#e1e9d1 !important; }
+@media (max-width:768px) {
+  .welcome-illustration { width:100%; min-width:0; height:205px; margin-top:-.5rem; }
+  .illustration-sun { width:150px; height:150px; right:calc(50% - 100px); }
+  .illustration-blob { width:200px; height:170px; right:calc(50% - 115px); }
+  .illustration-hand { width:170px; right:calc(50% - 100px); bottom:8px; }
+  .illustration-card { width:68px; height:78px; font-size:8px; }
+  .illustration-card span { font-size:24px; }
+  .illustration-book { left:calc(50% - 135px); top:20px; }
+  .illustration-box { right:calc(50% - 140px); top:48px; }
+  .promo-art { width:78px; height:74px; }
+  .promo-art span { font-size:38px; }
+  .site-footer { margin-top:.8rem !important; }
+}
+/* Dark mode uses deeper olive greens while keeping the original warm palette. */
+.theme-dark { background-color:#263719 !important; color:#f8f5df !important; }
+.theme-dark .bg-cream { background-color:#263719 !important; }
+.theme-dark .bg-creamSoft { background-color:#354a22 !important; }
+.theme-dark .text-ink { color:#f8f5df !important; }
+.theme-dark .text-inkMuted { color:#d0d9b8 !important; }
+.theme-dark .header-bar { background:#1e3012 !important; }
+.theme-dark .outer-card, .theme-dark .inner-card { background-color:#354a22 !important; border-color:rgba(238,242,218,.18) !important; }
+.theme-dark input, .theme-dark select, .theme-dark textarea { background-color:#f7f5e8 !important; color:#253515 !important; }
+.theme-dark .site-footer { background:#30431e !important; }
+.theme-dark .notification-popover { background:#354a22 !important; }
+.theme-dark .accent-text { color:#b9d982 !important; }
+.theme-dark .accent-border { border-color:#9fbe65 !important; }

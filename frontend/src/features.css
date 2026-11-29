@@ -1,0 +1,51 @@
+/* Only new backend-connected panels. Original CSS remains byte-for-byte unchanged. */
+.backend-feature .panel { @apply bg-creamSoft border border-ink/15 p-4 md:p-6 space-y-4; border-radius:24px; }
+.backend-feature .panel.narrow { @apply max-w-xl mx-auto; }
+.backend-feature h1 { @apply text-lg font-bold; }
+.backend-feature h2 { @apply text-base font-bold; }
+.backend-feature h3 { @apply text-sm font-bold; }
+.backend-feature p { @apply text-sm leading-relaxed; overflow-wrap:anywhere; }
+.backend-feature small,.backend-feature .muted { @apply text-xs text-inkMuted; }
+.backend-feature .error { @apply text-sm text-red-700; }
+.backend-feature .action { @apply inline-flex flex-col gap-1 align-middle; }
+.backend-feature button:not(.original-control) { @apply px-3.5 py-2 text-xs font-bold bg-creamSoft border border-ink/25 hover:border-avocado; border-radius:11px; }
+.backend-feature button[type=submit],.backend-feature .primary-btn { @apply bg-avocado text-white border-avocado hover:bg-avocadoDark; }
+.backend-feature button.link { @apply bg-transparent border-0 text-avocado underline; }
+.backend-feature fieldset { @apply space-y-3 min-w-0; }
+.backend-feature label { @apply block text-sm font-semibold space-y-1; }
+.backend-feature input:not([type=checkbox]):not([type=radio]),.backend-feature select,.backend-feature textarea { @apply block w-full bg-white border border-ink/20 px-3 py-2.5 text-sm text-ink; }
+.backend-feature textarea { @apply min-h-20; }
+.backend-feature input[type=checkbox] { @apply accent-avocado; }
+.backend-feature .row { @apply flex flex-wrap items-center gap-3 p-3 border border-ink/15; border-radius:13px; }
+.backend-feature .row > div:first-child { @apply flex-1 min-w-0; }
+.backend-feature .row form { @apply flex-1 min-w-[180px]; }
+.backend-feature .actions { @apply flex flex-wrap gap-2; }
+.backend-feature .stats { display:grid; @apply grid-cols-2 md:grid-cols-4 gap-3; }
+.backend-feature .stats article { @apply bg-creamSoft border border-ink/15 p-3 flex flex-col gap-1; border-radius:13px; }
+.backend-feature .stats strong { @apply text-xl font-bold text-avocado; }
+.backend-feature .grid,.backend-feature .filters { display:grid; @apply grid-cols-1 md:grid-cols-2 gap-3; }
+.backend-feature .badge { @apply inline-block px-2.5 py-1 text-xs font-bold bg-avocado/10 text-ink; border-radius:11px; }
+.backend-feature .notice { @apply bg-white p-3 border border-ink/15; border-radius:13px; overflow-wrap:anywhere; }
+.backend-feature img.qris { @apply max-w-[240px] w-full my-2; }
+.backend-feature .stars { @apply text-avocado font-semibold; }
+.backend-feature a { @apply text-avocado font-bold text-xs underline; }
+.backend-feature .table-wrap { @apply overflow-x-auto; }
+.backend-feature table { @apply w-full text-sm text-left; }
+.backend-feature th,.backend-feature td { @apply p-2.5 border-b border-ink/15 align-top; }
+.backend-feature .thumb { @apply w-20 h-20 object-cover bg-white border border-ink/15; border-radius:13px; }
+.backend-feature .form-card { @apply border border-ink/15 p-3 space-y-2; border-radius:13px; }
+.backend-feature .line-list { @apply space-y-3; }
+.backend-feature .paging { @apply flex items-center justify-between gap-2 text-xs; }
+/* New panels follow the same three appearance modes as the original cards. */
+.theme-dark .backend-feature .panel,
+.theme-dark .backend-feature .row,
+.theme-dark .backend-feature .stats article,
+.theme-dark .backend-feature .form-card {
+  background-color:#354a22; border-color:rgba(238,242,218,.18);
+}
+.theme-dark .backend-feature .badge { color:#f8f5df; background:#46691a; }
+.theme-dark .backend-feature .stars,
+.theme-dark .backend-feature a { color:#b9d982; }
+.theme-dark .backend-feature .notice { color:#253515; }
+.theme-dark .backend-feature .error { color:#ffc0ad; }
+.theme-dark .backend-feature button:not(.primary-btn):not([type=submit]):not(.original-control) { color:#f8f5df; background:#354a22; border-color:rgba(238,242,218,.25); }
