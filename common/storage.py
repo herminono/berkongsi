@@ -6,6 +6,7 @@ from pathlib import Path  # Mengelola path lokal secara aman.
 from urllib.parse import urlsplit  # Memvalidasi alamat gateway.
 import io  # Menangani byte gambar.
 import os  # Membaca konfigurasi cloud.
+import logging  # Mencatat jenis error storage tanpa secret.
 import warnings  # Mengubah peringatan decoder menjadi error.
 import boto3  # Mengakses object storage.
 from PIL import Image, ImageOps  # Membaca dan membersihkan gambar.
@@ -19,11 +20,14 @@ KEY_PATTERN = re.compile(r"[a-z]+/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4
 
 def storage_mode():  # Memilih jenis penyimpanan.
     mode = os.getenv("STORAGE_MODE", "s3").strip().lower()  # Tetap kompatibel dengan konfigurasi lama.
-    require(mode in {"local", "s3"}, "Invalid storage configuration.", 503)  # Tolak konfigurasi yang salah.
+    require(mode in {"local", "s3", "postgres"}, "Invalid storage configuration.", 503)  # Tolak konfigurasi yang salah.
     return mode  # Mengembalikan mode aktif.
 
+def validate_key(key):  # Memvalidasi identifier media.
+    require(isinstance(key, str) and KEY_PATTERN.fullmatch(key) and key.split("/")[0] in LOCAL_PREFIXES, "Image not found.", 404)  # Tolak traversal.
+
 def local_path(key):  # Mengubah object key menjadi path aman.
-    require(isinstance(key, str) and KEY_PATTERN.fullmatch(key) and key.split("/")[0] in LOCAL_PREFIXES, "Image not found.", 404)  # Tolak traversal dan file lain.
+    validate_key(key)  # Validasi nama.
     root = (ROOT / Path(os.getenv("LOCAL_MEDIA_DIR") or "private_media")).resolve()  # Path relatif terhadap root proyek.
     path = root / key  # Menyusun lokasi file.
     require(path.resolve() == path, "Image not found.", 404)  # Tolak symlink yang mengarah ke lokasi lain.
@@ -40,13 +44,17 @@ def local_base_url():  # Memilih alamat gateway yang dapat diakses browser.
     require(parsed.hostname and (parsed.scheme == "https" or (parsed.scheme == "http" and parsed.hostname in {"localhost", "127.0.0.1"})) and not (parsed.username or parsed.password or parsed.path or parsed.query or parsed.fragment), "Invalid LOCAL_MEDIA_BASE_URL.", 503)  # HTTP hanya pada loopback.
     return base  # URL publik gateway tanpa path tambahan.
 
-def authorized_local_path(key, expires, signature):  # Memeriksa tautan sebelum membaca file.
-    require(storage_mode() == "local", "Image not found.", 404)  # Hanya mode lokal.
-    path = local_path(key)  # Memvalidasi nama file.
+def authorize_media(key, expires, signature):  # Verifikasi tautan lokal atau PostgreSQL.
+    require(storage_mode() in {"local", "postgres"}, "Image not found.", 404)  # Hanya kedua mode.
+    validate_key(key)  # Memvalidasi identifier.
     require(isinstance(expires, str) and re.fullmatch(r"[0-9]{1,12}", expires) and isinstance(signature, str) and re.fullmatch(r"[0-9a-f]{64}", signature), "Invalid image link.", 403)  # Membatasi format query.
     require(hmac.compare_digest(local_signature(key, expires), signature), "Invalid image link.", 403)  # Menolak signature palsu.
     now = int(time.time())  # Mengambil waktu server.
     require(now < int(expires) <= now + URL_TTL, "Image link expired.", 403)  # Menolak tautan kedaluwarsa.
+def authorized_local_path(key, expires, signature):  # Kompatibilitas akses disk lokal.
+    require(storage_mode() == "local", "Image not found.", 404)  # Mode lokal.
+    authorize_media(key, expires, signature)  # Validasi HMAC.
+    path = local_path(key)  # Path file.
     require(path.is_file(), "Image not found.", 404)  # Memastikan file tersedia.
     return path  # Hanya path yang sudah diotorisasi.
 
@@ -59,8 +67,9 @@ def upload_image(file, prefix):  # Mengunggah gambar yang valid.
     expected = {"png":"PNG","jpg":"JPEG","jpeg":"JPEG"}.get(suffix)  # Menentukan format.
     require(expected is not None, "Only PNG/JPG/JPEG allowed.",415)  # Menolak ekstensi lain.
     require(file.mimetype == ("image/png" if expected=="PNG" else "image/jpeg"), "Invalid image MIME.",415)  # Memeriksa MIME.
-    raw = file.stream.read(5*1024*1024+1)  # Membatasi byte.
-    require(0 < len(raw) <= 5*1024*1024,"Image exceeds 5 MiB.",413)  # Memeriksa ukuran.
+    max_bytes = (4 if storage_mode() == "postgres" else 5)*1024*1024  # Sisakan ruang multipart Vercel.
+    raw = file.stream.read(max_bytes+1)  # Membatasi byte.
+    require(0 < len(raw) <= max_bytes,"Image exceeds upload limit.",413)  # Memeriksa ukuran.
     try:  # Memeriksa isi file.
         with warnings.catch_warnings():  # Mengelola peringatan decoder.
             warnings.simplefilter("error",Image.DecompressionBombWarning)  # Menolak gambar berlebihan.
@@ -77,7 +86,14 @@ def upload_image(file, prefix):  # Mengunggah gambar yang valid.
         raise APIError("Invalid image.",415) from None  # Menolak file.
     key = f"{prefix}/{new_id()}.jpg"  # Menghasilkan nama objek acak.
     try:  # Menyimpan objek tanpa akses publik.
-        if storage_mode() == "local":  # Menyimpan pada disk jika dipilih.
+        if storage_mode() == "postgres":  # Menyimpan JPEG privat dalam BYTEA.
+            from common.media_db import store  # Import hanya saat digunakan.
+            validate_key(key)  # Validasi nama.
+            local_signature(key, 0)  # Validasi secret.
+            local_base_url()  # Validasi URL gateway.
+            require(len(output.getvalue()) <= 4*1024*1024, "Normalized image too large.", 413)  # Batas response.
+            store(key, output.getvalue())  # Simpan JPEG.
+        elif storage_mode() == "local":  # Menyimpan pada disk jika dipilih.
             local_signature(key, 0)  # Memvalidasi secret sebelum menulis.
             local_base_url()  # Memvalidasi alamat gateway sebelum menulis.
             path = local_path(key)  # Menentukan tujuan aman.
@@ -86,15 +102,18 @@ def upload_image(file, prefix):  # Mengunggah gambar yang valid.
                 target.write(output.getvalue())  # Menulis JPEG yang sudah dibersihkan.
         else:  # Mode S3 lama.
             client().put_object(Bucket=os.environ["S3_BUCKET"],Key=key,Body=output.getvalue(),ContentType="image/jpeg",CacheControl="private, no-store")  # Mengirim gambar bersih.
-    except Exception:  # Menangani storage gagal.
+    except APIError:  # Pertahankan error domain.
+        raise  # Kembalikan status yang sesuai.
+    except Exception as error:  # Menangani storage gagal.
+        logging.getLogger(__name__).error("Storage failure: %s", type(error).__name__)  # Aman tanpa URL database.
         raise APIError("Image storage unavailable.",503) from None  # Menolak upload.
     return key  # Menyimpan object key saja.
 
 def signed_url(key):  # Membuat tautan baca sementara.
     if not key:  # Menangani objek kosong.
         return None  # Tidak mengirim URL.
-    if storage_mode() == "local":  # Tautan sementara untuk disk lokal.
-        local_path(key)  # Memeriksa format object key.
+    if storage_mode() in {"local", "postgres"}:  # Tautan sementara untuk storage privat.
+        validate_key(key)  # Memeriksa format object key.
         expires = int(time.time()) + URL_TTL  # Menentukan kedaluwarsa.
         signature = local_signature(key, expires)  # Menandatangani tautan.
         return f"{local_base_url()}/media/{key}?expires={expires}&signature={signature}"  # Mengarahkan browser ke gateway.

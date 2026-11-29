@@ -1,4 +1,5 @@
 """Logika password, OTP, JWT, dan sesi."""
+import base64  # Membaca PEM dari environment serverless.
 import os  # Membaca kunci.
 import secrets  # Membuat token acak.
 import hashlib  # Hash refresh token.
@@ -54,7 +55,10 @@ def account_for(email, role):  # Mencari akun berdasarkan identitas dan role.
     return db.session.scalar(db.select(Account).join(Identity).where(Identity.email==email,Account.role==role))  # Query parameterized.
 
 def key(path_env, default):  # Membaca file RSA.
-    return (ROOT / os.getenv(path_env,default)).read_bytes()  # Membaca PEM.
+    encoded = os.getenv(path_env.replace("_FILE", "_B64"))  # Base64 PEM dari environment.
+    if encoded:  # Deployment tanpa file kunci.
+        return base64.b64decode(encoded, validate=True)  # Decode PEM; base64 bukan enkripsi.
+    return (ROOT / os.getenv(path_env,default)).read_bytes()  # Fallback development lokal.
 
 def tokens(session):  # Membuat pasangan token.
     raw = secrets.token_urlsafe(48)  # Membuat refresh token acak.

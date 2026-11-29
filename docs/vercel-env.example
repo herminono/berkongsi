@@ -1,0 +1,35 @@
+# Tambahkan variabel ini di Vercel; jangan upload .env asli.
+# Set BERKONGSI_SERVICE berbeda pada setiap project: gateway/auth/marketplace/reputation/moderation/notifications.
+AUTH_SERVICE_URL=https://YOUR-AUTH.vercel.app
+MARKETPLACE_SERVICE_URL=https://YOUR-MARKETPLACE.vercel.app
+REPUTATION_SERVICE_URL=https://YOUR-REPUTATION.vercel.app
+MODERATION_SERVICE_URL=https://YOUR-MODERATION.vercel.app
+NOTIFICATIONS_SERVICE_URL=https://YOUR-NOTIFICATIONS.vercel.app
+FRONTEND_ORIGINS=https://berkongsi.vercel.app
+STORAGE_MODE=postgres
+MEDIA_DATABASE_URL=postgresql+psycopg://USER:PASSWORD@HOST/berkongsi_media?sslmode=require
+LOCAL_MEDIA_BASE_URL=https://YOUR-GATEWAY.vercel.app
+LOCAL_MEDIA_SECRET=
+CRON_SECRET=
+JWT_PRIVATE_KEY_B64=
+JWT_PUBLIC_KEY_B64=
+AUTH_DATABASE_URL=
+MARKETPLACE_DATABASE_URL=
+REPUTATION_DATABASE_URL=
+MODERATION_DATABASE_URL=
+NOTIFICATIONS_DATABASE_URL=
+INTERNAL_API_KEY=
+AUTH_GATEWAY_KEY=
+MARKETPLACE_GATEWAY_KEY=
+REPUTATION_GATEWAY_KEY=
+MODERATION_GATEWAY_KEY=
+NOTIFICATIONS_GATEWAY_KEY=
+OTP_SECRET=
+CAMPUS_EMAIL_DOMAINS='{"UI":[],"UGM":["mail.ugm.ac.id"],"ITB":[],"UNHAS":[],"UNPAD":[],"ITS":[],"USU":[],"UNY":[]}'
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USERNAME=
+SMTP_PASSWORD=
+SMTP_FROM=
+# Gunakan database staging terpisah dan secret baru. Jangan salin kredensial ke Git.
+RATELIMIT_STORAGE_URI=memory://

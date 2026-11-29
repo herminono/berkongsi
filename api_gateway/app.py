@@ -13,7 +13,7 @@ from werkzeug.routing import Map,Rule,RequestRedirect  # Router.
 from werkzeug.exceptions import HTTPException  # HTTP error.
 from common.core import ROOT,PORTS,APIError,require  # Konfigurasi bersama.
 
-from common.storage import authorized_local_path  # Verifikasi tautan gambar lokal.
+from common.storage import authorized_local_path, authorize_media, storage_mode  # Verifikasi tautan gambar lokal.
 
 def create_app(test_config=None):  # Factory gateway.
     app=Flask("gateway",static_folder=None)  # Aplikasi.
@@ -71,7 +71,12 @@ def create_app(test_config=None):  # Factory gateway.
     @app.get("/media/<prefix>/<filename>")  # Tautan gambar lokal yang ditandatangani.
     def media(prefix, filename):  # Membaca gambar tanpa membuka folder privat.
         require(len(request.query_string) <= 256 and set(request.args) == {"expires", "signature"} and all(len(request.args.getlist(k)) == 1 for k in request.args), "Invalid image link.", 403)  # Tolak query tidak dikenal atau duplikat.
-        path = authorized_local_path(f"{prefix}/{filename}", request.args.get("expires"), request.args.get("signature"))  # Verifikasi batas waktu dan HMAC.
+        key = f"{prefix}/{filename}"  # Object key.
+        if storage_mode() == "postgres":  # Mode serverless.
+            from common.media_db import load  # Baca database media.
+            authorize_media(key, request.args.get("expires"), request.args.get("signature"))  # Validasi sebelum query.
+            return Response(load(key), mimetype="image/jpeg")  # JPEG privat; after_request menonaktifkan cache.
+        path = authorized_local_path(key, request.args.get("expires"), request.args.get("signature"))  # Verifikasi batas waktu dan HMAC.
         return send_file(path, mimetype="image/jpeg", conditional=False, etag=False, max_age=0)  # Hanya gambar JPEG, tanpa cache.
     @app.route("/<path:resource>",methods=["GET","POST","PATCH","PUT","DELETE","OPTIONS"],provide_automatic_options=False)  # Pintu masuk publik.
     def proxy(resource):  # Proxy allowlisted.
@@ -105,7 +110,9 @@ def create_app(test_config=None):  # Factory gateway.
         try:  # HTTP upstream.
             with requests.Session() as session:  # Session.
                 session.trust_env=False  # Tidak memakai proxy env.
-                with session.request(method,urls[service].rstrip("/")+path,params=list(request.args.items(multi=True)),data=payload or None,headers=forwarded,timeout=(3,75),allow_redirects=False,stream=True) as r:  # Request.
+                with session.request(method,urls[service].rstrip("/")+path,params=list(request.args.items(multi=True)),data=payload or None,headers=forwarded,timeout=(3,90 if path in {"/auth/otp/request","/auth/forgot-password"} else 30),allow_redirects=False,stream=True) as r:  # Request.
+                    if r.status_code >= 500:  # Catat upstream gagal.
+                        app.logger.warning("Upstream failure: %s HTTP %d", service, r.status_code)  # Tidak mencetak body.
                     require(not 300<=r.status_code<400 and r.status_code<500,"Service unavailable.",502 if r.status_code!=503 else 503)  # Sanitasi.
                     if r.status_code==204:  # No content.
                         return Response(status=204)  # Respons kosong.

@@ -81,18 +81,16 @@ def internal_call(service, method, path, payload=None, token=None):  # Memanggil
     try:  # Menangani timeout dan kegagalan koneksi.
         with requests.Session() as session:  # Membatasi sesi HTTP.
             session.trust_env = False  # Menghindari proxy environment.
-            r = session.request(method, base.rstrip("/") + path, json=payload, headers=headers, timeout=(3, 30), allow_redirects=False)  # Mengirim HTTP.
-        print("SERVICE:", service, flush=True)
-        print("STATUS:", r.status_code, flush=True)
-        print("RESPONSE TIME:", r.elapsed.total_seconds(), flush=True)
+            r = session.request(method, base.rstrip("/") + path, json=payload, headers=headers, timeout=(3, 35 if service == "notifications" and path == "/notifications/internal/otp" else 12), allow_redirects=False)  # Mengirim HTTP.
         if r.status_code in (401,403,404,409,422):  # Mempertahankan error bisnis.
             raise APIError("Service rejected the request.", r.status_code)  # Menolak request.
+        if not 200 <= r.status_code < 300:  # Kegagalan upstream.
+            print(f"Dependency {service}: HTTP {r.status_code}", flush=True)  # Status saja, tanpa secret.
         require(200 <= r.status_code < 300, "Dependency unavailable.", 503)  # Fail closed.
         return r.json()  # Membaca JSON.
-    except (requests.RequestException, ValueError) as e:
-        print("INTERNAL SERVICE:", service, flush=True)
-        print("INTERNAL ERROR:", type(e).__name__, flush=True)
-        raise APIError("Dependency unavailable.", 503) from None
+    except (requests.RequestException, ValueError) as error:  # Menangani kegagalan HTTP.
+        print(f"Dependency {service}: {type(error).__name__}", flush=True)  # Diagnosis aman.
+        raise APIError("Dependency unavailable.", 503) from None  # Tidak membocorkan detail.
 
 def bearer():  # Mengambil access token.
     header = request.headers.get("Authorization", "")  # Membaca Authorization.
@@ -157,6 +155,8 @@ def make_app(service, test_config=None):  # Membuat aplikasi microservice.
     db.init_app(app)  # Menghubungkan ORM.
     @app.before_request  # Memeriksa sumber komunikasi.
     def guard():  # Mengamankan endpoint langsung.
+        if request.path == "/_maintenance" and app.config.get("SERVERLESS_MAINTENANCE"):  # Route khusus dengan autentikasi cron sendiri.
+            return None  # Handler mewajibkan CRON_SECRET.
         if request.path == "/health":  # Mengizinkan liveness lokal.
             return None  # Melanjutkan health check.
         internal = "internal" in (request.url_rule.rule if request.url_rule else request.path).lower().split("/")  # Mengenali route internal.

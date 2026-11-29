@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "flask",
+  "crons": [
+    {"path": "/_maintenance", "schedule": "0 0 * * *"}
+  ]
+}
