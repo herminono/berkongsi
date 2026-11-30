@@ -1,5 +1,7 @@
 # Berkongsi - campus marketplace
 
+Deployment Service: [berkongsi.verce.app](https://berkongsi.vercel.app/)
+
 Berkongsi memfasilitasi transaksi secondhand dan rental antar mahasiswa. Buyer bisa menyimpan cart/wishlist, meminta pesanan multi-produk dari satu merchant dan satu jenis transaksi, mengunggah bukti, dan memberi rating. Merchant mengelola inventaris, approval dan verifikasi bukti. Moderator memeriksa laporan, melakukan investigasi, menonaktifkan seluruh role satu identitas, dan melihat audit trail.
 
 Dokumen: [ERD dan arsitektur](docs/ARCHITECTURE.md), [endpoint lengkap](docs/ENDPOINTS.md), [panduan keamanan dan pengujian](docs/SECURITY.md), [syntax tutorial](docs/LEARNING.md).
