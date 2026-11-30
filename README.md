@@ -1,4 +1,4 @@
-# Berkongsi — campus marketplace
+# Berkongsi - campus marketplace
 
 Berkongsi memfasilitasi transaksi secondhand dan rental antar mahasiswa. Buyer bisa menyimpan cart/wishlist, meminta pesanan multi-produk dari satu merchant dan satu jenis transaksi, mengunggah bukti, dan memberi rating. Merchant mengelola inventaris, approval dan verifikasi bukti. Moderator memeriksa laporan, melakukan investigasi, menonaktifkan seluruh role satu identitas, dan melihat audit trail.
 
