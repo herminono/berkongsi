@@ -60,28 +60,51 @@ def create_product():  # Memvalidasi multipart.
     db.session.commit()  # Commit.
     return jsonify(product=product_data(p)),201  # Response.
 
-@bp.patch("/marketplace/products/<uuid:product_id>")  # Edit produk.
-@auth("merchant")  # Role merchant.
-def update_product(product_id):  # Memperbarui field allowlist.
-    p = get_or_404(Product,product_id,True)  # Lock produk.
-    require(p.merchant_id==g.user["id"],"Product not found.",404)  # Ownership.
-    data = body()  # Payload.
-    if "stock" in data:  # Perubahan stok tersedia.
-        p.available_stock=integer(data["stock"],"stock",0,100000)  # Tidak mengubah reserved.
-    if "price" in data:  # Harga baru.
-        p.price=integer(data["price"],"price",1)  # Validasi.
-    if "name" in data:  # Nama baru.
-        p.name=string(data["name"],"name",1,150)  # Validasi.
-    if "description" in data:  # Deskripsi baru.
-        p.description=string(data["description"],"description",1,2000)  # Validasi.
-    if "category" in data:  # Kategori baru.
-        p.category=enum(data["category"],CATEGORIES,"category")  # Validasi.
-    if "active" in data:  # Aktivasi.
-        require(type(data["active"]) is bool,"Invalid active flag.")  # Validasi.
-        p.active=data["active"]  # Mengubah status.
-    emit("PRODUCT_UPDATED",p.id)  # Audit.
-    db.session.commit()  # Commit.
-    return jsonify(product=product_data(p))  # Produk terbaru.
+@bp.patch("/marketplace/products/<uuid:product_id>")  # Edit produk dan foto opsional.
+@auth("merchant")  # Hanya merchant yang terautentikasi.
+def update_product(product_id):  # Mendukung JSON lama dan multipart untuk gambar.
+    p = get_or_404(Product,product_id,True)  # Lock baris produk selama perubahan.
+    require(p.merchant_id==g.user["id"],"Product not found.",404)  # Hanya pemilik produk.
+    image = None  # Foto lama tetap digunakan jika tidak ada file baru.
+    if request.mimetype == "multipart/form-data":  # Format untuk upload foto.
+        allowed = {"stock","price","name","description","category"}  # Field form yang diizinkan.
+        require(set(request.form) <= allowed,"Unknown product field.")  # Tolak field di luar allowlist.
+        require(all(len(request.form.getlist(key))==1 for key in request.form),"Duplicate product field.")  # Tolak field ganda.
+        require(set(request.files)=={"file"} and len(request.files.getlist("file"))==1,"Exactly one image required.")  # Hanya satu foto.
+        image = request.files["file"]  # Ambil foto dari field file.
+        require(image.filename,"Image required.")  # Tolak file kosong tanpa nama.
+        data = request.form.to_dict()  # Salin field form menjadi dictionary.
+        for field in ("stock","price"):  # Ubah angka form dari string.
+            if field in data:  # Angka hanya diproses bila dikirim.
+                try:  # Tangani input noninteger atau terlalu panjang.
+                    data[field] = int(data[field])  # Konversi menjadi integer.
+                except (ValueError,TypeError):  # Menangani angka yang tidak valid.
+                    require(False,f"Invalid {field}.")  # Kembalikan 400.
+    else:  # Kompatibel dengan request JSON yang sudah digunakan frontend.
+        data = body()  # Membaca JSON object.
+        require(set(data) <= {"stock","price","name","description","category","active"},"Unknown product field.")  # Tolak perubahan ID, owner, dan field lain.
+    require(bool(data) or image is not None,"No changes supplied.")  # Tolak update kosong.
+    changes = {}  # Validasi semua field sebelum menyimpan gambar.
+    if "stock" in data:  # Perubahan stok tersedia opsional.
+        changes["available_stock"] = integer(data["stock"],"stock",0,100000)  # Tidak mengubah reserved stock.
+    if "price" in data:  # Harga baru opsional.
+        changes["price"] = integer(data["price"],"price",1)  # IDR positif dalam batas yang diizinkan.
+    if "name" in data:  # Nama baru opsional.
+        changes["name"] = string(data["name"],"name",1,150)  # Validasi panjang nama.
+    if "description" in data:  # Deskripsi baru opsional.
+        changes["description"] = string(data["description"],"description",1,2000)  # Validasi teks.
+    if "category" in data:  # Kategori baru opsional.
+        changes["category"] = enum(data["category"],CATEGORIES,"category")  # Gunakan delapan kategori resmi.
+    if "active" in data:  # Aktivasi tetap melalui JSON.
+        require(type(data["active"]) is bool,"Invalid active flag.")  # Validasi boolean.
+        changes["active"] = data["active"]  # Simpan status baru.
+    if image is not None:  # Hanya mengganti foto bila pengguna memilih file.
+        changes["image_key"] = upload_image(image,"products")  # Validasi isi file, normalisasi JPEG, simpan privat.
+    for field,value in changes.items():  # Terapkan hanya field yang telah divalidasi.
+        setattr(p,field,value)  # Update atribut ORM dengan aman.
+    emit("PRODUCT_UPDATED",p.id)  # Catat perubahan listing di audit outbox.
+    db.session.commit()  # Commit perubahan produk dan audit bersamaan.
+    return jsonify(product=product_data(p))  # Kembalikan produk beserta URL foto baru.
 
 @bp.delete("/marketplace/products/<uuid:product_id>")  # Nonaktifkan produk.
 @auth("merchant")  # Role merchant.

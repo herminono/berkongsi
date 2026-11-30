@@ -1,5 +1,5 @@
 import React,{useState} from "react";
-import {request} from "./api";
+import {request,imageForm} from "./api";
 import {Action,Form,Status,StarRating,useQuery,date,rupiah} from "./ui";
 const statusLabel=v=>String(v||"").replaceAll("_"," ");
 const statNames={total_orders:"Total orders",pending_orders:"Requests",awaiting_payment:"Awaiting payment",completed_orders:"Completed",buyer_count:"Buyers",merchant_count:"Merchants",banned_identities:"Banned identities",open_reports:"Open reports"};
@@ -40,7 +40,91 @@ export function LiveNotifications({onChange}){
  const refresh=()=>{q.reload();onChange?.()};
  return <div className="space-y-3"><div className="actions"><Action run={()=>request("/notifications/read-all","POST",{})} onSuccess={refresh}>Read all</Action><button onClick={refresh}>Refresh</button></div><Status query={q}/>{q.result?.notifications.length===0&&<p className="text-center py-4">No notifications yet.</p>}{q.result?.notifications.map(n=><article className="border-b border-ink/15 pb-3 space-y-2" key={n.id}><button className="original-control text-left w-full" onClick={()=>setShow(show===n.id?null:n.id)}><span className={"block text-sm "+(!n.is_read?"font-bold":"font-medium")}>{n.title}</span><small>{date(n.created_at)}</small></button>{show===n.id&&<p data-user-content>{n.message}</p>}<div className="actions">{!n.is_read&&<Action run={()=>request("/notifications/"+n.id+"/read","PATCH",{})} onSuccess={refresh}>Mark Read</Action>}<Action run={()=>request("/notifications/"+n.id+"/hide","PATCH",{})} onSuccess={refresh}>Hide</Action></div></article>)}</div>
 }
-export function ProductManagement({product,onChange}){
- const path="/marketplace/products/"+product.id;
- return <section className="form-card"><h2>Manage listing</h2><p>{product.stock} available · {product.reserved_stock} reserved</p><Form run={d=>request(path,"PATCH",{stock:Number(d.stock),price:Number(d.price)})} onSuccess={onChange} label="Update listing"><label>Available Stock<input name="stock" type="number" min="0" max="100000" defaultValue={product.stock} required/></label><label>Price<input name="price" type="number" min="1" defaultValue={product.price} required/></label></Form><Action confirm={product.active?"Hide this listing?":"Activate this listing?"} run={()=>request(path,product.active?"DELETE":"PATCH",product.active?undefined:{active:true})} onSuccess={onChange}>{product.active?"Hide Product":"Activate Product"}</Action></section>
+// Same eight categories as the catalogue, including Hobby.
+const EDIT_CATEGORIES = {
+  "Books": "books",
+  "Lab Equipment": "lab_equipment",
+  "Stationery": "stationery",
+  "Apps & Software": "apps_software",
+  "Electronics": "electronics",
+  "Sports": "sports",
+  "Dorm Needs": "dorm_needs",
+  "Hobby": "hobby"
+};
+
+export function ProductManagement({product,onChange}) {
+  const path = "/marketplace/products/" + product.id;
+  const [editing,setEditing] = useState(false);
+  const initialCategory = EDIT_CATEGORIES[product.category] ||
+    (Object.values(EDIT_CATEGORIES).includes(product.category) ? product.category : "");
+  const availableStock = product.stock ?? product.available_stock;
+
+  async function save(data) {
+    // Send only changed fields, so editing an image does not overwrite stock.
+    const changes = {};
+    if (data.name.trim() !== product.name) changes.name = data.name.trim();
+    if (data.description.trim() !== product.description) changes.description = data.description.trim();
+    if (data.category && data.category !== initialCategory) changes.category = data.category;
+    if (Number(data.stock) !== Number(availableStock)) changes.stock = Number(data.stock);
+    if (Number(data.price) !== Number(product.price)) changes.price = Number(data.price);
+
+    // A file input with no selection produces an empty File; keep the old photo.
+    if (data.file?.name) {
+      if (data.file.size > 4 * 1024 * 1024) {
+        throw new Error("Select a PNG/JPG/JPEG image up to 4 MiB.");
+      }
+      return request(path,"PATCH",imageForm(data.file,changes));
+    }
+    if (Object.keys(changes).length === 0) throw new Error("No changes to save.");
+    return request(path,"PATCH",changes);
+  }
+
+  return (
+    <section className="form-card">
+      <h2>Manage listing</h2>
+      <p>{availableStock} available · {product.reserved_stock} reserved</p>
+      {!editing ? (
+        <div className="actions">
+          <button type="button" onClick={()=>setEditing(true)}>Edit Product</button>
+          <Action
+            confirm={product.active ? "Hide this listing?" : "Activate this listing?"}
+            run={()=>request(path,product.active ? "DELETE" : "PATCH",product.active ? undefined : {active:true})}
+            onSuccess={onChange}
+          >
+            {product.active ? "Hide Product" : "Activate Product"}
+          </Action>
+        </div>
+      ) : (
+        <Form run={save} onSuccess={()=>{setEditing(false);onChange?.()}} label="Save Changes">
+          <label>Product Name
+            <input name="name" defaultValue={product.name} maxLength={150} required />
+          </label>
+          <label>Description
+            <textarea name="description" defaultValue={product.description} maxLength={2000} rows={4} required />
+          </label>
+          <label>Category
+            <select name="category" defaultValue={initialCategory}>
+              {!initialCategory && <option value="">Keep current category ({product.category})</option>}
+              {Object.entries(EDIT_CATEGORIES).map(([label,code])=>
+                <option key={code} value={code}>{label}</option>
+              )}
+            </select>
+          </label>
+          <div className="filters">
+            <label>Available Stock
+              <input name="stock" type="number" min="0" max="100000" step="1" defaultValue={availableStock} required />
+            </label>
+            <label>Price (IDR)
+              <input name="price" type="number" min="1" max="1000000000" step="1" defaultValue={product.price} required />
+            </label>
+          </div>
+          <label>Replace Product Photo
+            <input name="file" type="file" accept=".png,.jpg,.jpeg,image/png,image/jpeg" />
+            <small className="block muted">PNG, JPG or JPEG · up to 4 MiB. Leave empty to keep the current photo.</small>
+          </label>
+          <button type="button" onClick={()=>setEditing(false)}>Cancel</button>
+        </Form>
+      )}
+    </section>
+  );
 }
