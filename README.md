@@ -2,17 +2,6 @@
 
 Berkongsi memfasilitasi transaksi secondhand dan rental antar mahasiswa. Buyer bisa menyimpan cart/wishlist, meminta pesanan multi-produk dari satu merchant dan satu jenis transaksi, mengunggah bukti, dan memberi rating. Merchant mengelola inventaris, approval dan verifikasi bukti. Moderator memeriksa laporan, melakukan investigasi, menonaktifkan seluruh role satu identitas, dan melihat audit trail.
 
-## Status arsip
-
-Ini adalah **rekonstruksi terintegrasi** berdasarkan rancangan pada percakapan, bukan salinan verbatim setiap potongan kode lama. Frontend asli pengguna (`Bekongsi v2.zip`) disimpan tanpa modifikasi dalam `frontend_original/`. Implementasi React baru yang menggunakan API sebenarnya berada di `frontend/`, dengan palet asli avocado/cream. Tidak ada data dummy yang dianggap transaksi asli.
-
-- Lima service Flask, lima database PostgreSQL, gateway Flask.
-- 29 tabel fisik awal (termasuk 5 outbox per-service); berbeda dari inventaris konseptual 31 tabel sebelumnya.
-- 99 deklarasi method/path menurut source, termasuk health lokal dan endpoint internal; 82 route method/path service yang diizinkan gateway.
-- Instalasi tanpa Docker.
-- S3-compatible object storage privat dipilih untuk implementasi ini (bukan Cloudinary); dapat menggunakan provider S3-compatible yang mendukung presigned HTTPS URL.
-- **Belum production-ready**. Jangan menggunakan akun nyata, bukti transaksi nyata, atau pembayaran nyata sebelum semua tes dan pengamanan diselesaikan.
-
 Dokumen: [ERD dan arsitektur](docs/ARCHITECTURE.md), [endpoint lengkap](docs/ENDPOINTS.md), [panduan keamanan dan pengujian](docs/SECURITY.md), [syntax tutorial](docs/LEARNING.md).
 
 ## 1. Teknologi dan struktur
